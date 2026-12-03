@@ -60,49 +60,74 @@ const DEFAULT_SETTINGS: PlatformSettings = {
 };
 
 class MockStorage {
+  private readonly memoryFallback = new Map<string, string>();
+
   constructor() {
     this.init();
   }
 
+  private readRaw(key: string): string | null {
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+        return localStorage.getItem(key);
+      }
+    } catch {
+      // Fallback to in-memory store when localStorage is unavailable.
+    }
+    return this.memoryFallback.get(key) ?? null;
+  }
+
+  private writeRaw(key: string, value: string): void {
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+        localStorage.setItem(key, value);
+        return;
+      }
+    } catch {
+      // Fallback to in-memory store when localStorage is unavailable.
+    }
+    this.memoryFallback.set(key, value);
+  }
+
   public init() {
-    if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
+    if (!this.readRaw(STORAGE_KEYS.PRODUCTS)) {
       this.set(STORAGE_KEYS.PRODUCTS, MOCK_PRODUCTS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+    if (!this.readRaw(STORAGE_KEYS.USERS)) {
       this.set(STORAGE_KEYS.USERS, MOCK_USERS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+    if (!this.readRaw(STORAGE_KEYS.ORDERS)) {
       this.set(STORAGE_KEYS.ORDERS, MOCK_ORDERS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.COUPONS)) {
+    if (!this.readRaw(STORAGE_KEYS.COUPONS)) {
       this.set(STORAGE_KEYS.COUPONS, MOCK_COUPONS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.REVIEWS)) {
+    if (!this.readRaw(STORAGE_KEYS.REVIEWS)) {
       this.set(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS)) {
+    if (!this.readRaw(STORAGE_KEYS.NOTIFICATIONS)) {
       this.set(STORAGE_KEYS.NOTIFICATIONS, MOCK_NOTIFICATIONS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS)) {
+    if (!this.readRaw(STORAGE_KEYS.AUDIT_LOGS)) {
       this.set(STORAGE_KEYS.AUDIT_LOGS, MOCK_AUDIT_LOGS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.SELLERS)) {
+    if (!this.readRaw(STORAGE_KEYS.SELLERS)) {
       this.set(STORAGE_KEYS.SELLERS, MOCK_SELLERS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.CATEGORIES)) {
+    if (!this.readRaw(STORAGE_KEYS.CATEGORIES)) {
       this.set(STORAGE_KEYS.CATEGORIES, MOCK_CATEGORIES);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.BRANDS)) {
+    if (!this.readRaw(STORAGE_KEYS.BRANDS)) {
       this.set(STORAGE_KEYS.BRANDS, MOCK_BRANDS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
+    if (!this.readRaw(STORAGE_KEYS.SETTINGS)) {
       this.set(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
     }
   }
 
   public get<T>(key: string): T[] {
     try {
-      const data = localStorage.getItem(key);
+      const data = this.readRaw(key);
       return data ? JSON.parse(data) : [];
     } catch {
       return [];
@@ -111,7 +136,7 @@ class MockStorage {
 
   public getItem<T>(key: string, defaultValue: T): T {
     try {
-      const data = localStorage.getItem(key);
+      const data = this.readRaw(key);
       return data ? JSON.parse(data) : defaultValue;
     } catch {
       return defaultValue;
@@ -120,7 +145,7 @@ class MockStorage {
 
   public set<T>(key: string, value: T): void {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      this.writeRaw(key, JSON.stringify(value));
     } catch (err) {
       console.error('Failed to write to mock localStorage', err);
     }
