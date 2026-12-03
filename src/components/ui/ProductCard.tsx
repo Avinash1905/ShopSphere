@@ -58,7 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          onWishlistToggle && onWishlistToggle(product);
+          onWishlistToggle?.(product);
         }}
         aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
         className={cn(
